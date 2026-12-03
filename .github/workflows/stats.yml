@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate stats and languages cards
+      - name: Generate stats, languages and activity cards
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USER: ${{ github.repository_owner }}
@@ -28,7 +28,7 @@ jobs:
           """Gera os cards de estatísticas e linguagens do perfil como SVGs locais.
 
           Roda no GitHub Actions (ver .github/workflows/stats.yml), usa o GITHUB_TOKEN
-          e grava em assets/stats-card.svg e assets/top-langs.svg. Não depende de
+          e grava em assets/stats-card.svg, assets/top-langs.svg e assets/activity-graph.svg. Não depende de
           nenhum serviço externo para renderizar os cards.
 
           Uso:
@@ -45,14 +45,16 @@ jobs:
           W, H = 400, 210
 
           LANG_COLORS = {
-              "C#": "#9B6BFF", "TypeScript": "#3178C6", "JavaScript": "#F1E05A",
+              "C#": "#9B6BFF", "TypeScript": "#B91C1C", "JavaScript": "#F1E05A",
               "Python": "#3572A5", "PHP": "#8892BF", "C++": "#F34B7D", "C": "#8D8D8D",
               "Java": "#B07219", "Lua": "#5B7FFF", "HTML": "#E34C26", "CSS": "#8B6BD6",
               "SCSS": "#C6538C", "Vue": "#41B883", "Blade": "#F7523F", "Kotlin": "#A97BFF",
               "Shell": "#89E051", "PowerShell": "#5391FE", "Dockerfile": "#4A90A4",
               "Batchfile": "#C1F12E", "Go": "#00ADD8", "Rust": "#DEA584",
           }
-          FALLBACK = ["#7C3AED", "#06B6D4", "#F59E0B", "#10B981", "#EC4899", "#64748B"]
+          EXCLUDE_LANGS = {"HTML", "CSS", "SCSS"}  # marcação/estilo escondem as linguagens de programação
+          RANK_COLORS = ["#B91C1C", "#DC2626", "#EF4444", "#F87171", "#FCA5A5", "#FFFFFF"]
+          FALLBACK = ["#DC2626", "#F87171", "#EF4444", "#FCA5A5", "#FFFFFF", "#64748B"]
 
 
           def api(path, data=None):
@@ -82,17 +84,23 @@ jobs:
               for r in own:
                   try:
                       for lang, size in api(f"/repos/{USER}/{r['name']}/languages").items():
+                          if lang in EXCLUDE_LANGS:
+                              continue
                           langs[lang] = langs.get(lang, 0) + size
                   except Exception as exc:  # um repo com erro não derruba o card
                       print(f"aviso: linguagens de {r['name']}: {exc}", file=sys.stderr)
 
               contrib = {}
+              calendar = None
               try:
                   q = """query($login:String!){ user(login:$login){ contributionsCollection{
                     totalCommitContributions totalPullRequestContributions
-                    totalIssueContributions restrictedContributionsCount } } }"""
+                    totalIssueContributions restrictedContributionsCount
+                    contributionCalendar { totalContributions weeks { contributionDays { date contributionCount } } }
+                  } } }"""
                   res = api("/graphql", {"query": q, "variables": {"login": USER}})
                   contrib = res["data"]["user"]["contributionsCollection"]
+                  calendar = contrib.get("contributionCalendar")
               except Exception as exc:
                   print(f"aviso: contribuições (GraphQL): {exc}", file=sys.stderr)
 
@@ -108,17 +116,18 @@ jobs:
                   "prs": contrib.get("totalPullRequestContributions"),
                   "issues": contrib.get("totalIssueContributions"),
                   "langs": langs,
+                  "calendar": calendar,
               }
 
 
           HEAD = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="__LABEL__">
             <defs>
               <linearGradient id="bd" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#06B6D4"/>
+                <stop offset="0" stop-color="#DC2626"/><stop offset="1" stop-color="#FFFFFF"/>
               </linearGradient>
             </defs>
             <style>text {{ font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }}</style>
-            <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="#1a1b27" stroke="url(#bd)" stroke-width="1.5"/>
+            <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="#141416" stroke="url(#bd)" stroke-width="1.5"/>
             <rect x="20" y="18" width="36" height="3" rx="1.5" fill="url(#bd)">
               <animate attributeName="width" values="36;120;36" dur="4s" repeatCount="indefinite"/>
             </rect>
@@ -132,18 +141,18 @@ jobs:
           def render_stats(d, placeholder=False):
               s = HEAD.replace("__LABEL__", "Estatísticas do GitHub")
               s += f'  <text x="20" y="46" font-size="16" font-weight="700" fill="#FFFFFF">Estatísticas do GitHub</text>\n'
-              s += f'  <text x="20" y="63" font-size="10.5" fill="#06B6D4">@{escape(USER)}</text>\n'
+              s += f'  <text x="20" y="63" font-size="10.5" fill="#F87171">@{escape(USER)}</text>\n'
               if placeholder:
                   s += '  <text x="20" y="110" font-size="13" fill="#9CA3AF">Aguardando a primeira execução do workflow.</text>\n'
                   s += '  <text x="20" y="130" font-size="12" fill="#6B7280">Actions → Update stats → Run workflow</text>\n'
               else:
                   rows = [
-                      ("Repositórios públicos", d["repos"], "#7C3AED"),
-                      ("Estrelas recebidas", d["stars"], "#F59E0B"),
-                      ("Commits (últimos 12 meses)", d["commits"], "#06B6D4"),
-                      ("Pull requests (12 meses)", d["prs"], "#10B981"),
-                      ("Issues (12 meses)", d["issues"], "#EC4899"),
-                      ("Seguidores", d["followers"], "#3178C6"),
+                      ("Repositórios públicos", d["repos"], "#DC2626"),
+                      ("Estrelas recebidas", d["stars"], "#EF4444"),
+                      ("Commits (últimos 12 meses)", d["commits"], "#F87171"),
+                      ("Pull requests (12 meses)", d["prs"], "#FCA5A5"),
+                      ("Issues (12 meses)", d["issues"], "#FFFFFF"),
+                      ("Seguidores", d["followers"], "#B91C1C"),
                   ]
                   y = 90
                   for label, value, color in rows:
@@ -157,7 +166,7 @@ jobs:
           def render_langs(d, placeholder=False):
               s = HEAD.replace("__LABEL__", "Linguagens mais usadas")
               s += f'  <text x="20" y="46" font-size="16" font-weight="700" fill="#FFFFFF">Linguagens mais usadas</text>\n'
-              s += f'  <text x="20" y="63" font-size="10.5" fill="#06B6D4">repositórios públicos, por bytes de código</text>\n'
+              s += f'  <text x="20" y="63" font-size="10.5" fill="#F87171">repositórios públicos, sem HTML e CSS</text>\n'
               langs = d["langs"] if not placeholder else {}
               if not langs:
                   s += '  <text x="20" y="120" font-size="13" fill="#9CA3AF">Aguardando a primeira execução do workflow.</text>\n'
@@ -168,7 +177,7 @@ jobs:
               shown = sum(v for _, v in top)
               colors = []
               for i, (name, _) in enumerate(top):
-                  colors.append(LANG_COLORS.get(name, FALLBACK[i % len(FALLBACK)]))
+                  colors.append(RANK_COLORS[i % len(RANK_COLORS)])
 
               s += '  <clipPath id="bar"><rect x="20" y="74" width="360" height="9" rx="4.5"/></clipPath>\n  <g clip-path="url(#bar)">\n'
               x = 20.0
@@ -177,7 +186,7 @@ jobs:
                   s += f'    <rect x="{x:.2f}" y="74" width="{w:.2f}" height="9" fill="{color}"/>\n'
                   x += w
               if shown < total:
-                  s += f'    <rect x="{x:.2f}" y="74" width="{360 - (x-20):.2f}" height="9" fill="#475569"/>\n'
+                  s += f'    <rect x="{x:.2f}" y="74" width="{360 - (x-20):.2f}" height="9" fill="#52525B"/>\n'
               s += "  </g>\n"
 
               y = 108
@@ -190,14 +199,60 @@ jobs:
               return s + "</svg>\n"
 
 
+          MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
+
+
+          def render_activity(d, placeholder=False):
+              aw, ah = 820, 210
+              s = HEAD.replace(f'width="{W}" height="{H}" viewBox="0 0 {W} {H}"', f'width="{aw}" height="{ah}" viewBox="0 0 {aw} {ah}"')
+              s = s.replace(f'width="{W-2}" height="{H-2}"', f'width="{aw-2}" height="{ah-2}"')
+              s = s.replace("__LABEL__", "Atividade nos últimos 12 meses")
+              s += '  <text x="20" y="46" font-size="16" font-weight="700" fill="#FFFFFF">Atividade nos últimos 12 meses</text>\n'
+              cal = None if placeholder else d.get("calendar")
+              if not cal:
+                  msg = "Aguardando a primeira execução do workflow." if placeholder else "Dados de contribuição indisponíveis nesta execução."
+                  s += f'  <text x="20" y="110" font-size="13" fill="#9CA3AF">{msg}</text>\n'
+                  return s + "</svg>\n"
+
+              weeks = cal["weeks"]
+              sums = [sum(day["contributionCount"] for day in w["contributionDays"]) for w in weeks]
+              first = [w["contributionDays"][0]["date"] for w in weeks]
+              n = len(sums)
+              peak = max(max(sums), 1)
+              x0, x1, ytop, ybase = 30.0, 790.0, 84.0, 172.0
+              xs = [x0 + i * (x1 - x0) / max(n - 1, 1) for i in range(n)]
+              ys = [ybase - (ybase - ytop) * v / peak for v in sums]
+
+              s += f'  <text x="20" y="63" font-size="10.5" fill="#F87171">{cal["totalContributions"]:,} contribuições'.replace(",", ".") + f' · pico de {peak} em uma semana</text>\n'
+              s += '  <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DC2626" stop-opacity="0.45"/><stop offset="1" stop-color="#DC2626" stop-opacity="0"/></linearGradient></defs>\n'
+              line = f"M {xs[0]:.1f} {ys[0]:.1f}"
+              for i in range(1, n):
+                  mx = (xs[i - 1] + xs[i]) / 2
+                  line += f" C {mx:.1f} {ys[i-1]:.1f} {mx:.1f} {ys[i]:.1f} {xs[i]:.1f} {ys[i]:.1f}"
+              s += f'  <line x1="{x0}" y1="{ybase}" x2="{x1}" y2="{ybase}" stroke="#3F3F46" stroke-width="1"/>\n'
+              s += f'  <path d="{line} L {xs[-1]:.1f} {ybase} L {xs[0]:.1f} {ybase} Z" fill="url(#fill)"/>\n'
+              s += (f'  <path d="{line}" fill="none" stroke="url(#bd)" stroke-width="2.2" stroke-linecap="round" '
+                    f'pathLength="1" stroke-dasharray="1" stroke-dashoffset="0">'
+                    f'<animate attributeName="stroke-dashoffset" from="1" to="0" dur="2.2s" fill="freeze"/></path>\n')
+              last_x = -100
+              for i, date in enumerate(first):
+                  if i == 0 or date[5:7] != first[i - 1][5:7]:
+                      if xs[i] - last_x >= 40:
+                          s += f'  <text x="{xs[i]:.1f}" y="192" font-size="10.5" fill="#6B7280" text-anchor="middle">{MONTHS[int(date[5:7]) - 1]}</text>\n'
+                          last_x = xs[i]
+              return s + "</svg>\n"
+
+
           def main():
               placeholder = "--placeholder" in sys.argv
-              data = {"langs": {}} if placeholder else fetch_data()
+              data = {"langs": {}, "calendar": None} if placeholder else fetch_data()
               os.makedirs(OUT, exist_ok=True)
               with open(os.path.join(OUT, "stats-card.svg"), "w", encoding="utf-8") as f:
                   f.write(render_stats(data, placeholder))
               with open(os.path.join(OUT, "top-langs.svg"), "w", encoding="utf-8") as f:
                   f.write(render_langs(data, placeholder))
+              with open(os.path.join(OUT, "activity-graph.svg"), "w", encoding="utf-8") as f:
+                  f.write(render_activity(data, placeholder))
               print("cards gerados em", os.path.abspath(OUT))
 
 
@@ -209,5 +264,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/stats-card.svg assets/top-langs.svg
+          git add assets/stats-card.svg assets/top-langs.svg assets/activity-graph.svg
           git diff --staged --quiet || (git commit -m "chore: update stats cards" && git push)
