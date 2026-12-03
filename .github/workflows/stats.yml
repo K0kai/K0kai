@@ -19,10 +19,191 @@ jobs:
           python-version: "3.12"
 
       - name: Generate stats and languages cards
-        run: python .github/scripts/generate_stats.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_USER: ${{ github.repository_owner }}
+        run: |
+          python - <<'PY'
+          #!/usr/bin/env python3
+          """Gera os cards de estatísticas e linguagens do perfil como SVGs locais.
+
+          Roda no GitHub Actions (ver .github/workflows/stats.yml), usa o GITHUB_TOKEN
+          e grava em assets/stats-card.svg e assets/top-langs.svg. Não depende de
+          nenhum serviço externo para renderizar os cards.
+
+          Uso:
+          """
+          import json
+          import os
+          import sys
+          import urllib.request
+          from xml.sax.saxutils import escape
+
+          USER = os.environ.get("GH_USER", "K0kai")
+          TOKEN = os.environ.get("GITHUB_TOKEN", "")
+          OUT = "assets"
+          W, H = 400, 210
+
+          LANG_COLORS = {
+              "C#": "#9B6BFF", "TypeScript": "#3178C6", "JavaScript": "#F1E05A",
+              "Python": "#3572A5", "PHP": "#8892BF", "C++": "#F34B7D", "C": "#8D8D8D",
+              "Java": "#B07219", "Lua": "#5B7FFF", "HTML": "#E34C26", "CSS": "#8B6BD6",
+              "SCSS": "#C6538C", "Vue": "#41B883", "Blade": "#F7523F", "Kotlin": "#A97BFF",
+              "Shell": "#89E051", "PowerShell": "#5391FE", "Dockerfile": "#4A90A4",
+              "Batchfile": "#C1F12E", "Go": "#00ADD8", "Rust": "#DEA584",
+          }
+          FALLBACK = ["#7C3AED", "#06B6D4", "#F59E0B", "#10B981", "#EC4899", "#64748B"]
+
+
+          def api(path, data=None):
+              url = path if path.startswith("http") else f"https://api.github.com{path}"
+              headers = {"Accept": "application/vnd.github+json", "User-Agent": "profile-stats"}
+              if TOKEN:
+                  headers["Authorization"] = f"Bearer {TOKEN}"
+              body = json.dumps(data).encode() if data is not None else None
+              req = urllib.request.Request(url, data=body, headers=headers)
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  return json.load(resp)
+
+
+          def fetch_data():
+              user = api(f"/users/{USER}")
+              repos, page = [], 1
+              while True:
+                  chunk = api(f"/users/{USER}/repos?per_page=100&type=owner&page={page}")
+                  repos += chunk
+                  if len(chunk) < 100:
+                      break
+                  page += 1
+
+              own = [r for r in repos if not r["fork"]]
+              stars = sum(r["stargazers_count"] for r in own)
+              langs = {}
+              for r in own:
+                  try:
+                      for lang, size in api(f"/repos/{USER}/{r['name']}/languages").items():
+                          langs[lang] = langs.get(lang, 0) + size
+                  except Exception as exc:  # um repo com erro não derruba o card
+                      print(f"aviso: linguagens de {r['name']}: {exc}", file=sys.stderr)
+
+              contrib = {}
+              try:
+                  q = """query($login:String!){ user(login:$login){ contributionsCollection{
+                    totalCommitContributions totalPullRequestContributions
+                    totalIssueContributions restrictedContributionsCount } } }"""
+                  res = api("/graphql", {"query": q, "variables": {"login": USER}})
+                  contrib = res["data"]["user"]["contributionsCollection"]
+              except Exception as exc:
+                  print(f"aviso: contribuições (GraphQL): {exc}", file=sys.stderr)
+
+              commits = None
+              if contrib:
+                  commits = contrib["totalCommitContributions"] + contrib.get("restrictedContributionsCount", 0)
+
+              return {
+                  "repos": user["public_repos"],
+                  "stars": stars,
+                  "followers": user["followers"],
+                  "commits": commits,
+                  "prs": contrib.get("totalPullRequestContributions"),
+                  "issues": contrib.get("totalIssueContributions"),
+                  "langs": langs,
+              }
+
+
+          HEAD = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="__LABEL__">
+            <defs>
+              <linearGradient id="bd" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#06B6D4"/>
+              </linearGradient>
+            </defs>
+            <style>text {{ font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }}</style>
+            <rect x="1" y="1" width="{W-2}" height="{H-2}" rx="12" fill="#1a1b27" stroke="url(#bd)" stroke-width="1.5"/>
+            <rect x="20" y="18" width="36" height="3" rx="1.5" fill="url(#bd)">
+              <animate attributeName="width" values="36;120;36" dur="4s" repeatCount="indefinite"/>
+            </rect>
+          """
+
+
+          def fmt(n):
+              return "—" if n is None else f"{n:,}".replace(",", ".")
+
+
+          def render_stats(d, placeholder=False):
+              s = HEAD.replace("__LABEL__", "Estatísticas do GitHub")
+              s += f'  <text x="20" y="46" font-size="16" font-weight="700" fill="#FFFFFF">Estatísticas do GitHub</text>\n'
+              s += f'  <text x="20" y="63" font-size="10.5" fill="#06B6D4">@{escape(USER)}</text>\n'
+              if placeholder:
+                  s += '  <text x="20" y="110" font-size="13" fill="#9CA3AF">Aguardando a primeira execução do workflow.</text>\n'
+                  s += '  <text x="20" y="130" font-size="12" fill="#6B7280">Actions → Update stats → Run workflow</text>\n'
+              else:
+                  rows = [
+                      ("Repositórios públicos", d["repos"], "#7C3AED"),
+                      ("Estrelas recebidas", d["stars"], "#F59E0B"),
+                      ("Commits (últimos 12 meses)", d["commits"], "#06B6D4"),
+                      ("Pull requests (12 meses)", d["prs"], "#10B981"),
+                      ("Issues (12 meses)", d["issues"], "#EC4899"),
+                      ("Seguidores", d["followers"], "#3178C6"),
+                  ]
+                  y = 90
+                  for label, value, color in rows:
+                      s += f'  <circle cx="27" cy="{y-4}" r="4" fill="{color}"/>\n'
+                      s += f'  <text x="40" y="{y}" font-size="12.5" fill="#9CA3AF">{escape(label)}</text>\n'
+                      s += f'  <text x="380" y="{y}" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">{fmt(value)}</text>\n'
+                      y += 20
+              return s + "</svg>\n"
+
+
+          def render_langs(d, placeholder=False):
+              s = HEAD.replace("__LABEL__", "Linguagens mais usadas")
+              s += f'  <text x="20" y="46" font-size="16" font-weight="700" fill="#FFFFFF">Linguagens mais usadas</text>\n'
+              s += f'  <text x="20" y="63" font-size="10.5" fill="#06B6D4">repositórios públicos, por bytes de código</text>\n'
+              langs = d["langs"] if not placeholder else {}
+              if not langs:
+                  s += '  <text x="20" y="120" font-size="13" fill="#9CA3AF">Aguardando a primeira execução do workflow.</text>\n'
+                  return s + "</svg>\n"
+
+              total = sum(langs.values())
+              top = sorted(langs.items(), key=lambda kv: kv[1], reverse=True)[:6]
+              shown = sum(v for _, v in top)
+              colors = []
+              for i, (name, _) in enumerate(top):
+                  colors.append(LANG_COLORS.get(name, FALLBACK[i % len(FALLBACK)]))
+
+              s += '  <clipPath id="bar"><rect x="20" y="74" width="360" height="9" rx="4.5"/></clipPath>\n  <g clip-path="url(#bar)">\n'
+              x = 20.0
+              for (name, size), color in zip(top, colors):
+                  w = 360 * size / total
+                  s += f'    <rect x="{x:.2f}" y="74" width="{w:.2f}" height="9" fill="{color}"/>\n'
+                  x += w
+              if shown < total:
+                  s += f'    <rect x="{x:.2f}" y="74" width="{360 - (x-20):.2f}" height="9" fill="#475569"/>\n'
+              s += "  </g>\n"
+
+              y = 108
+              for (name, size), color in zip(top, colors):
+                  pct = 100 * size / total
+                  s += f'  <circle cx="27" cy="{y-4}" r="4" fill="{color}"/>\n'
+                  s += f'  <text x="40" y="{y}" font-size="12.5" fill="#E5E7EB">{escape(name)}</text>\n'
+                  s += f'  <text x="380" y="{y}" font-size="12.5" fill="#9CA3AF" text-anchor="end">{pct:.1f}%</text>\n'
+                  y += 17
+              return s + "</svg>\n"
+
+
+          def main():
+              placeholder = "--placeholder" in sys.argv
+              data = {"langs": {}} if placeholder else fetch_data()
+              os.makedirs(OUT, exist_ok=True)
+              with open(os.path.join(OUT, "stats-card.svg"), "w", encoding="utf-8") as f:
+                  f.write(render_stats(data, placeholder))
+              with open(os.path.join(OUT, "top-langs.svg"), "w", encoding="utf-8") as f:
+                  f.write(render_langs(data, placeholder))
+              print("cards gerados em", os.path.abspath(OUT))
+
+
+          if __name__ == "__main__":
+              main()
+          PY
 
       - name: Commit updated cards
         run: |
