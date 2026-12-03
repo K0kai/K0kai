@@ -122,9 +122,10 @@ Desenvolvedor Full-Stack em Belo Horizonte. Trabalho com C#/.NET, PHP/Laravel, R
 ## ⭐ Em destaque
 
 <p align="center">
-  <a href="https://github.com/K0kai/odradek-native"><img alt="odradek-native" src="https://github-readme-stats.vercel.app/api/pin/?username=K0kai&repo=odradek-native&theme=tokyonight&border_radius=10" /></a>
-  <a href="https://github.com/K0kai/marketplace_nft"><img alt="marketplace_nft" src="https://github-readme-stats.vercel.app/api/pin/?username=K0kai&repo=marketplace_nft&theme=tokyonight&border_radius=10" /></a>
-  <a href="https://github.com/K0kai/er_arrow_quickswitch"><img alt="er_arrow_quickswitch" src="https://github-readme-stats.vercel.app/api/pin/?username=K0kai&repo=er_arrow_quickswitch&theme=tokyonight&border_radius=10" /></a>
+  <a href="https://github.com/K0kai/odradek-native"><img width="400" alt="Odradek (nativo)" src="assets/card-odradek.svg" /></a>
+  <a href="https://github.com/K0kai/marketplace_nft"><img width="400" alt="Kurio NFT Marketplace" src="assets/card-kurio.svg" /></a>
+  <a href="https://github.com/K0kai/er_arrow_quickswitch"><img width="400" alt="Elden Ring Arrow QuickSwitch" src="assets/card-arrow.svg" /></a>
+  <a href="https://death-knights.com.br/"><img width="400" alt="Death Knights Community Platform" src="assets/card-deathknights.svg" /></a>
 </p>
 
 ## 🚀 Projetos
@@ -200,8 +201,8 @@ Desenvolvedor Full-Stack em Belo Horizonte. Trabalho com C#/.NET, PHP/Laravel, R
 ## 📊 Estatísticas do GitHub
 
 <p align="center">
-  <img height="170" alt="Estatísticas" src="https://github-readme-stats.vercel.app/api?username=K0kai&show_icons=true&theme=tokyonight&border_radius=10" />
-  <img height="170" alt="Linguagens mais usadas" src="https://github-readme-stats.vercel.app/api/top-langs/?username=K0kai&layout=compact&langs_count=8&theme=tokyonight&border_radius=10" />
+  <img width="400" alt="Estatísticas do GitHub" src="assets/stats-card.svg" />
+  <img width="400" alt="Linguagens mais usadas" src="assets/top-langs.svg" />
 </p>
 
 <p align="center">
