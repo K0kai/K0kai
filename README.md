@@ -1,17 +1,17 @@
 <div align="center">
 
-<img width="100%" alt="Banner" src="https://capsule-render.vercel.app/api?type=waving&height=230&color=0:0F172A,50:7C3AED,100:06B6D4&text=Luis%20Felipe%20Machado&fontColor=FFFFFF&fontSize=48&fontAlignY=38&animation=fadeIn&desc=%40K0kai%20%C2%B7%20Belo%20Horizonte%2C%20BR&descAlignY=60&descSize=18" />
+<img width="100%" alt="Banner" src="https://capsule-render.vercel.app/api?type=waving&height=230&color=0:450A0A,50:DC2626,100:F87171&text=Luis%20Felipe%20Machado&fontColor=FFFFFF&fontSize=48&fontAlignY=38&animation=fadeIn&desc=%40K0kai%20%C2%B7%20Belo%20Horizonte%2C%20BR&descAlignY=60&descSize=18" />
 
 <a href="https://github.com/K0kai">
-  <img alt="Digitando..." src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=21&pause=1200&color=7C3AED&center=true&vCenter=true&width=720&height=45&lines=Desenvolvedor+Full-Stack;C%23+%2F+.NET+%C2%B7+PHP+%2F+Laravel+%C2%B7+React+%C2%B7+React+Native;Seguran%C3%A7a+de+aplica%C3%A7%C3%B5es+e+AppSec;Construo+ferramentas+que+resolvem+problemas+reais" />
+  <img alt="Digitando..." src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=21&pause=1200&color=DC2626&center=true&vCenter=true&width=720&height=45&lines=Desenvolvedor+Full-Stack;C%23+%2F+.NET+%C2%B7+PHP+%2F+Laravel+%C2%B7+React+%C2%B7+React+Native;Seguran%C3%A7a+de+aplica%C3%A7%C3%B5es+e+AppSec;Construo+ferramentas+que+resolvem+problemas+reais" />
 </a>
 
 <br><br>
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-k0kai-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/k0kai)
-[![Email](https://img.shields.io/badge/Email-kokailuisfmdm@gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:kokailuisfmdm@gmail.com)
-[![Currículo](https://img.shields.io/badge/Curr%C3%ADculo-online-111827?style=for-the-badge&logo=render&logoColor=white)](https://kokai-curriculum-vitae.onrender.com/)
-![Visitas](https://komarev.com/ghpvc/?username=K0kai&label=Visitas&color=7C3AED&style=for-the-badge)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-k0kai-DC2626?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/k0kai)
+[![Email](https://img.shields.io/badge/Email-kokailuisfmdm@gmail.com-DC2626?style=for-the-badge&logo=gmail&logoColor=white)](mailto:kokailuisfmdm@gmail.com)
+[![Currículo](https://img.shields.io/badge/Curr%C3%ADculo-online-DC2626?style=for-the-badge&logo=render&logoColor=white)](https://kokai-curriculum-vitae.onrender.com/)
+![Visitas](https://komarev.com/ghpvc/?username=K0kai&label=Visitas&color=DC2626&style=for-the-badge)
 
 </div>
 
@@ -77,7 +77,7 @@ E também o **Qpid**, um console em Electron/Node.js com LLM local e 16 integra�
 </p>
 
 <p align="center">
-  <img alt="Sequência de contribuições" src="https://streak-stats.demolab.com/?user=K0kai&theme=tokyonight&border_radius=10" />
+  <img alt="Sequência de contribuições" src="https://streak-stats.demolab.com/?user=K0kai&background=141416&border=DC2626&ring=DC2626&fire=DC2626&currStreakNum=FFFFFF&sideNums=FFFFFF&currStreakLabel=F87171&sideLabels=FFFFFF&dates=9CA3AF&stroke=3F3F46&border_radius=10" />
 </p>
 
 <p align="center">
@@ -102,10 +102,10 @@ Tudo começou com jogos. Entre 2014 e 2016, aprendi Lua por conta própria e con
 
 <div align="center">
 
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-k0kai-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/k0kai)
-[![Email](https://img.shields.io/badge/Email-kokailuisfmdm@gmail.com-EA4335?style=for-the-badge&logo=gmail&logoColor=white)](mailto:kokailuisfmdm@gmail.com)
-[![Currículo](https://img.shields.io/badge/Curr%C3%ADculo-online-111827?style=for-the-badge&logo=render&logoColor=white)](https://kokai-curriculum-vitae.onrender.com/)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-k0kai-DC2626?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/k0kai)
+[![Email](https://img.shields.io/badge/Email-kokailuisfmdm@gmail.com-DC2626?style=for-the-badge&logo=gmail&logoColor=white)](mailto:kokailuisfmdm@gmail.com)
+[![Currículo](https://img.shields.io/badge/Curr%C3%ADculo-online-DC2626?style=for-the-badge&logo=render&logoColor=white)](https://kokai-curriculum-vitae.onrender.com/)
 
-<img width="100%" alt="Rodapé" src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=120&color=0:06B6D4,50:7C3AED,100:0F172A" />
+<img width="100%" alt="Rodapé" src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=120&color=0:F87171,50:DC2626,100:450A0A" />
 
 </div>
