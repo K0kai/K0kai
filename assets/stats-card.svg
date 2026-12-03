@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="400" height="210" viewBox="0 0 400 210" role="img" aria-label="Estatísticas do GitHub">
   <defs>
     <linearGradient id="bd" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7C3AED"/><stop offset="1" stop-color="#06B6D4"/>
+      <stop offset="0" stop-color="#DC2626"/><stop offset="1" stop-color="#FFFFFF"/>
     </linearGradient>
   </defs>
   <style>text { font-family: 'Segoe UI', Ubuntu, 'Helvetica Neue', Arial, sans-serif; }</style>
-  <rect x="1" y="1" width="398" height="208" rx="12" fill="#1a1b27" stroke="url(#bd)" stroke-width="1.5"/>
+  <rect x="1" y="1" width="398" height="208" rx="12" fill="#141416" stroke="url(#bd)" stroke-width="1.5"/>
   <rect x="20" y="18" width="36" height="3" rx="1.5" fill="url(#bd)">
     <animate attributeName="width" values="36;120;36" dur="4s" repeatCount="indefinite"/>
   </rect>
   <text x="20" y="46" font-size="16" font-weight="700" fill="#FFFFFF">Estatísticas do GitHub</text>
-  <text x="20" y="63" font-size="10.5" fill="#06B6D4">@K0kai</text>
-  <circle cx="27" cy="86" r="4" fill="#7C3AED"/>
+  <text x="20" y="63" font-size="10.5" fill="#F87171">@K0kai</text>
+  <circle cx="27" cy="86" r="4" fill="#DC2626"/>
   <text x="40" y="90" font-size="12.5" fill="#9CA3AF">Repositórios públicos</text>
   <text x="380" y="90" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">19</text>
-  <circle cx="27" cy="106" r="4" fill="#F59E0B"/>
+  <circle cx="27" cy="106" r="4" fill="#EF4444"/>
   <text x="40" y="110" font-size="12.5" fill="#9CA3AF">Estrelas recebidas</text>
   <text x="380" y="110" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">2</text>
-  <circle cx="27" cy="126" r="4" fill="#06B6D4"/>
+  <circle cx="27" cy="126" r="4" fill="#F87171"/>
   <text x="40" y="130" font-size="12.5" fill="#9CA3AF">Commits (últimos 12 meses)</text>
-  <text x="380" y="130" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">684</text>
-  <circle cx="27" cy="146" r="4" fill="#10B981"/>
+  <text x="380" y="130" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">688</text>
+  <circle cx="27" cy="146" r="4" fill="#FCA5A5"/>
   <text x="40" y="150" font-size="12.5" fill="#9CA3AF">Pull requests (12 meses)</text>
   <text x="380" y="150" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">21</text>
-  <circle cx="27" cy="166" r="4" fill="#EC4899"/>
+  <circle cx="27" cy="166" r="4" fill="#FFFFFF"/>
   <text x="40" y="170" font-size="12.5" fill="#9CA3AF">Issues (12 meses)</text>
   <text x="380" y="170" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">0</text>
-  <circle cx="27" cy="186" r="4" fill="#3178C6"/>
+  <circle cx="27" cy="186" r="4" fill="#B91C1C"/>
   <text x="40" y="190" font-size="12.5" fill="#9CA3AF">Seguidores</text>
   <text x="380" y="190" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">14</text>
 </svg>
