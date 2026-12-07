@@ -13,7 +13,7 @@
   <text x="20" y="63" font-size="10.5" fill="#F87171">@K0kai</text>
   <circle cx="27" cy="86" r="4" fill="#DC2626"/>
   <text x="40" y="90" font-size="12.5" fill="#9CA3AF">Repositórios públicos</text>
-  <text x="380" y="90" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">19</text>
+  <text x="380" y="90" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">20</text>
   <circle cx="27" cy="106" r="4" fill="#EF4444"/>
   <text x="40" y="110" font-size="12.5" fill="#9CA3AF">Estrelas recebidas</text>
   <text x="380" y="110" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="end">2</text>
